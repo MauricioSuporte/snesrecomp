@@ -2579,7 +2579,9 @@ static uint32 HostChatFilterKeyboard(uint32 keys) {
   return keys;
 }
 
-#if !defined(__ANDROID__)
+/* Android always presents through the SDL renderer, so this is where its
+ * name tags and chat lines are drawn too (they were compiled out there, and
+ * online matches on phones showed no names). */
 static SDL_Texture *g_chat_sdl_texture[SNES_GL_OVERLAY_SLOTS];
 static int g_chat_sdl_w[SNES_GL_OVERLAY_SLOTS], g_chat_sdl_h[SNES_GL_OVERLAY_SLOTS];
 static uint32_t g_chat_sdl_generation[SNES_GL_OVERLAY_SLOTS];
@@ -2614,7 +2616,6 @@ static void SdlRenderer_DrawChat(int output_w, int output_h, const SDL_Rect *fra
     }
   }
 }
-#endif
 #else
 static inline void HostChatFrame(void) {}
 static inline bool HostChatHandleEvent(const SDL_Event *event) { (void)event; return false; }
@@ -2678,7 +2679,7 @@ static void SdlRenderer_EndDraw(void) {
   /* SDL3's SDL_RenderTexture takes SDL_FRect, not SDL_Rect. */
   snesrecomp_sdl_render_texture(g_renderer, g_texture, &g_sdl_renderer_rect,
                                 &g_sdl_present_rect);
-#if defined(SNES_HAS_LOBBY_CLIENT) && defined(SNES_HOST_HAS_INGAME_CHAT) && !defined(__ANDROID__)
+#if defined(SNES_HAS_LOBBY_CLIENT) && defined(SNES_HOST_HAS_INGAME_CHAT)
   {
     int output_w = 0, output_h = 0;
     SdlRenderer_GetOutputSize(&output_w, &output_h);
